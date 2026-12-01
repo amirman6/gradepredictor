@@ -86,38 +86,54 @@ if selected == "Final Exam Score Prediction":
     
     # for monte-carlo simulations and prediction 
     if st.button('Predict'):
-        sample = X_new.iloc[0]
-        n_simulations = 10000
-        test_mean3 = sample['Exam3'] # exam3 is the most influncer/important feature
-        test_std3 = test_mean3 * 0.1  # 10% standard deviation
-        test_mean2 = sample['Exam2'] # exam2 is the 2nd most influncer/important feature
-        test_std2 = test_mean2 * 0.1  # 10% standard deviation
-        #test_mean1 = sample['Exam1'] # exam2 is the 3rd most influncer/important feature
-        #test_std1 = test_mean1 * 0.1  # 10% standard deviation
-        
-        simulated_samples = pd.DataFrame([sample.copy() for _ in range(n_simulations)]) # randomly chooses 5000 points from the sample data
-        simulated_samples['Exam3'] = np.random.normal(test_mean3, test_std3, n_simulations) # brings slight variation in Exam3 based on hte std choosen.
-        simulated_samples['Exam2'] = np.random.normal(test_mean2, test_std2, n_simulations) # brings slight variation in Exam3 based on hte std choosen.
-        #simulated_samples['Exam1'] = np.random.normal(test_mean1, test_std1, n_simulations)
-        # returns normally distributed list of data
-        
-        predictions = model_final.predict(simulated_samples) # xgboost provides better among three so far.
-        avg_score = np.round(np.mean(predictions),1)
-        standard_deviation = np.round(np.std(predictions),1)
-        print ('The average predicted final exam score is:', avg_score,"+/-", standard_deviation )
+        if ((exam1<0) | (exam1>100)):
+            
+            st.write('Enter the grade between 0 and 100')
+        elif ((exam2<0) | (exam2>100)):
+            st.write('Enter the grade between 0 and 100')
+        elif ((exam3<0) | (exam3>100)):
+            st.write('Enter the grade between 0 and 100')  
+        elif ((workshop_lab<0) | (workshop_lab>100)):
+            st.write('Enter the grade between 0 and 100')
+        elif ((ExpertTA_HW<0) | (ExpertTA_HW>100)):
+            st.write('Enter the grade between 0 and 100')
+        else:
+            X_new = pd.DataFrame([[exam1,exam2,exam3,workshop_lab,ExpertTA_HW]],
+                                 columns=['Exam1', 'Exam2', 'Exam3', 'Workshop_Labs_avg', 'ExpertTA_HW_avg'])
+            
+            sample = X_new.iloc[0]
+            n_simulations = 10000
+            test_mean3 = sample['Exam3'] # exam3 is the most influncer/important feature
+            test_std3 = test_mean3 * 0.1  # 10% standard deviation
+            test_mean2 = sample['Exam2'] # exam2 is the 2nd most influncer/important feature
+            test_std2 = test_mean2 * 0.1  # 10% standard deviation
+            #test_mean1 = sample['Exam1'] # exam2 is the 3rd most influncer/important feature
+            #test_std1 = test_mean1 * 0.1  # 10% standard deviation
+            
+            simulated_samples = pd.DataFrame([sample.copy() for _ in range(n_simulations)]) # randomly chooses 5000 points from the sample data
+            simulated_samples['Exam3'] = np.random.normal(test_mean3, test_std3, n_simulations) # brings slight variation in Exam3 based on hte std choosen.
+            simulated_samples['Exam2'] = np.random.normal(test_mean2, test_std2, n_simulations) # brings slight variation in Exam3 based on hte std choosen.
+            #simulated_samples['Exam1'] = np.random.normal(test_mean1, test_std1, n_simulations)
+            # returns normally distributed list of data
+            
+            predictions = model_final.predict(simulated_samples) # xgboost provides better among three so far.
+            avg_score = np.round(np.mean(predictions),1)
+            standard_deviation = np.round(np.std(predictions),1)
+            #print ('The average predicted final exam score is:', avg_score,"+/-", standard_deviation )
 
-        # results output
-        st.write('-Estimated Predicted Final Exam Score is:', avg_score, '+/-',standard_deviation)
-        fig,ax = plt.subplots()
-        plt.hist(predictions, bins=20, edgecolor='k', alpha=0.7)
-        plt.title('Monte Carlo Simulation of Final Exam Score Prediction')
-        plt.xlabel('Predicted Final Exam Score')
-        plt.ylabel('Frequency')
-        plt.axvline(np.median(predictions), color='red', linestyle='dashed', linewidth=2, label='Median Prediction')
-        plt.axvline(np.mean(predictions), color='blue', linestyle='dashed', linewidth=2, label='Mean Prediction')
-        plt.legend()
-        #plt.show()
-        st.pyplot(fig)
+            # results output
+            st.write('-Estimated Predicted Final Exam Score is:', avg_score, '+/-',standard_deviation)
+            fig,ax = plt.subplots()
+            plt.hist(predictions, bins=20, edgecolor='k', alpha=0.7)
+            plt.title('Monte Carlo Simulation of Final Exam Score Prediction')
+            plt.xlabel('Predicted Final Exam Score')
+            plt.ylabel('Frequency')
+            plt.axvline(np.median(predictions), color='red', linestyle='dashed', linewidth=2, label='Median Prediction')
+            plt.axvline(np.mean(predictions), color='blue', linestyle='dashed', linewidth=2, label='Mean Prediction')
+            plt.legend()
+            #plt.show()
+            st.pyplot(fig)
+        
     
 
 
