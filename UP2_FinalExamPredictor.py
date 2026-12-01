@@ -156,7 +156,7 @@ if selected == "Analytics":
     ##### Select below to see the relationship with Overall Grade 
     """)  
     
-    X = st.selectbox((''),('Workshop_Labs_avg', 'ExpertTA_HW_avg','Exam1', 'Exam2', 'Exam3')) 
+    X = st.selectbox((''),('','Workshop_Labs_avg', 'ExpertTA_HW_avg','Exam1', 'Exam2', 'Exam3')) 
     if st.button('PRESS to see the relationship'):
         df_categories = df[['Workshop_Labs_avg', 'ExpertTA_HW_avg','Exam1', 'Exam2', 'Exam3']]
         fig,ax = plt.subplots()
