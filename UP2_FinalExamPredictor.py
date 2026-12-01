@@ -15,7 +15,7 @@ from streamlit_option_menu import option_menu
 
 st.write("""
 #### UP-2 Final Exam Score Prediction and Analysis App
-## (The predicted result is not guaranteed and may vary)
+###### (The predicted result is not guaranteed and may vary)
 --by A. Maharjan 
 """)
 image = Image.open('rit.jpg') # if errors, make sure to convert any image to jpg eg using online help
