@@ -2,7 +2,7 @@
 """
 Created on Mon May 16 15:19:05 2022
 
-@author: T430s
+@author: A. Maharjan
 """
 import streamlit as st
 import pandas as pd
@@ -15,7 +15,6 @@ from streamlit_option_menu import option_menu
 
 st.write("""
 #### UP-2 Final Exam Score Prediction and Analysis App
-###### (The predicted result is not guaranteed and may vary)
 --by A. Maharjan 
 """)
 image = Image.open('rit.jpg') # if errors, make sure to convert any image to jpg eg using online help
@@ -24,7 +23,7 @@ st.image(image)
 
 selected = option_menu(
     menu_title= None,
-    options= ["Final Exam Score Prediction","Analytics"],
+    options= ["Final Exam Score Prediction","Analytics","Correlation Plot"],
     menu_icon = "cast",
     #default_index = 0,
     orientation= "horizontal",
@@ -58,28 +57,34 @@ if selected == "Final Exam Score Prediction":
 
     st.sidebar.header('Exam-1 Score')
     exam1 = st.sidebar.number_input('Input your Exam-1 score',step = 1)
+    
     #st.sidebar.write('---')
     
     st.sidebar.header('Exam-2 Score')
     exam2 = st.sidebar.number_input('Input your Exam-2 score',step = 1)
+    
     #st.sidebar.write('---')
     
     st.sidebar.header('Exam-3 Score')
     exam3 = st.sidebar.number_input('Input your Exam-3 score',step = 1)
+    
     #st.sidebar.write('---')
     
     st.sidebar.header('Workshop + Lab')
     workshop_lab = st.sidebar.number_input('Input your Workshop+Labs Average score',step = 1)
+   
+    
     #st.sidebar.write('---')
     
     st.sidebar.header('ExpertTA HW')
     ExpertTA_HW = st.sidebar.number_input('Input your ExpertTA HW average score',step = 1)
+    
     #st.sidebar.write('---')
 
 
     # dataframe for model prediction
-    X_new = pd.DataFrame([[exam1,exam2,exam3,workshop_lab,ExpertTA_HW]],
-                         columns=['Exam1', 'Exam2', 'Exam3', 'Workshop_Labs_avg', 'ExpertTA_HW_avg'])
+    
+    
 
 
 
@@ -134,39 +139,83 @@ if selected == "Final Exam Score Prediction":
             plt.legend()
             #plt.show()
             st.pyplot(fig)
+            
+            st.write("""
+            ##### Important Features: Which Affects the most On the Final Exam 
+            """)
+            image = Image.open('feature_importance.jpg') # if errors, make sure to convert any image to jpg eg using online help
+            st.image(image)
+        
         
     
 
 
 if selected == "Analytics":
-    model_final = pickle.load(open('model_finalexam','rb'))
+    
     df = pickle.load(open('df','rb'))
-    if st.button('PRESS to See Which Category Affect the Most'):
-        
-        
-        st.write("""
-        ##### Important Features 
-        """)
-        image = Image.open('feature_importance.jpg') # if errors, make sure to convert any image to jpg eg using online help
-        st.image(image)
-        
-       
-    st.write('---------')
+   
     st.write("""
     ##### Select below to see the relationship with Overall Grade 
     """)  
     
-    X = st.selectbox((''),('','Workshop_Labs_avg', 'ExpertTA_HW_avg','Exam1', 'Exam2', 'Exam3')) 
+    X = st.selectbox((''),(' ','Workshop_Labs_avg', 'ExpertTA_HW_avg','Exam1', 'Exam2', 'Exam3')) 
     if st.button('PRESS to see the relationship'):
         df_categories = df[['Workshop_Labs_avg', 'ExpertTA_HW_avg','Exam1', 'Exam2', 'Exam3']]
-        fig,ax = plt.subplots()
-        sns.scatterplot(data = df_categories,x = X,y = df.Overall,hue = df.CourseGrade)
-        plt.xlabel(X)
-        plt.ylabel('Overall Grade')
-        st.pyplot(fig)
+        if X == ' ':
+            st.write("Please select the Catagory")
+        else:
+            fig,ax = plt.subplots()
+            sns.scatterplot(data = df_categories,x = X,y = df.Overall,hue = df.CourseGrade)
+            plt.xlabel(X)
+            plt.ylabel('Overall Grade')
+            st.pyplot(fig)
+        
     
    
-         
+   
+
+if selected == "Correlation Plot":
+    st.write('Correlation: See How Overall Performance are related to other variables ')
+    if st.button('Press for Pair/Correlation Plot'):
+        df= pickle.load(open('df','rb'))
+        fig,ax = plt.subplots()
+        grid1 = sns.pairplot(df,x_vars = ['Exam1', 'Exam2', 'Exam3'],
+                 y_vars=['Overall'], kind='reg', plot_kws={'line_kws':{'color':'red'}})
+        
+        #fig = plt.figure(figsize=(12,8)) 
+        st.pyplot(grid1.fig)
+        
+        grid2 = sns.pairplot(df,x_vars = ['FinalExam','Workshop_Labs_avg','ExpertTA_HW_avg'],
+                 y_vars=['Overall'], kind='reg', plot_kws={'line_kws':{'color':'red'}})
+        
+        #fig = plt.figure(figsize=(12,8)) 
+        st.pyplot(grid2.fig)
+        
+        df_corr = df.drop(['CourseGrade','FinalExam_curved'],axis=1)
+        fig,ax = plt.subplots()
+        sns.heatmap(
+        df_corr.corr(),
+        annot=True,        # Display correlation values inside cells
+        fmt=".2f",         # Round values to 2 decimal places
+        cmap="coolwarm",   # Diverging palette (blue = negative, red = positive)
+        vmin=-1, vmax=1,   # Anchor colormap scale from -1 to 1
+        center=0,          # Center the neutral color at 0
+        square=True,       # Make cells square-shaped
+        linewidths=0.5) # Add thin lines between cells)
+        plt.title("Correlation Heatmap")
+        plt.tight_layout()
+        st.pyplot(fig)
+        
+        
+        
+    #st.write('-----')    
+        
+        # correlation heat map
+        
+    #if st.button('Press for Correletion HeatMap Plot'): 
+        #df= pickle.load(open('df','rb'))
+        
+               
          
     
     
